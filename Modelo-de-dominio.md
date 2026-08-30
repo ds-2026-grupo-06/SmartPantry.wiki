@@ -6,19 +6,65 @@ Operaciones principales del sistema:
 - Administrar preferencias alimentarias: Configurar y actualizar la lista de alérgenos o ingredientes que el usuario desea vigilar.
 ```mermaid
 classDiagram
-    namespace UserProfile_Aggregate {
-        class UserPreference {
-            <<AggregateRoot>>
-            +Guid id
-            +Guid userId
-            +Int alertThresholdDays
-        }
-        class WatchedRestriction {
-            <<ValueObject>>
-            +String name
-            +String type
-        }
+    class Pantry {
+        <<AggregateRoot>>
+        +Guid id
+        +Guid userId
     }
+    class PantryItem {
+        <<Entity>>
+        +Guid id
+        +Guid productId
+        +String privateNote
+        +Boolean isConsumed
+    }
+    class Quantity {
+        <<ValueObject>>
+        +Decimal amount
+        +String unit
+    }
+    class ExpirationDate {
+        <<ValueObject>>
+        +DateTime date
+    }
+
+    class Product {
+        <<AggregateRoot>>
+        +Guid id
+        +String barcode
+        +String name
+        +String brand
+        +String nutriScore
+        +Int novaGroup
+    }
+    class Ingredient {
+        <<ValueObject>>
+        +String name
+    }
+    class Allergen {
+        <<ValueObject>>
+        +String code
+        +String name
+    }
+
+    class UserPreference {
+        <<AggregateRoot>>
+        +Guid id
+        +Guid userId
+        +Int alertThresholdDays
+    }
+    class WatchedRestriction {
+        <<ValueObject>>
+        +String name
+        +String type
+    }
+
+    Pantry "1" o-- "0..*" PantryItem : contiene
+    PantryItem "1" o-- "1" Quantity : especifica
+    PantryItem "1" o-- "0..1" ExpirationDate : posee
+
+    Product "1" o-- "0..*" Ingredient : contiene
+    Product "1" o-- "0..*" Allergen : contiene
 
     UserPreference "1" o-- "0..*" WatchedRestriction : vigila
 ```
