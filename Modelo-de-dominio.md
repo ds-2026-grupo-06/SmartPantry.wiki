@@ -6,57 +6,63 @@ Operaciones principales del sistema:
 - Administrar preferencias alimentarias: Configurar y actualizar la lista de alérgenos o ingredientes que el usuario desea vigilar.
 ```mermaid
 classDiagram
-    class Pantry {
-        <<AggregateRoot>>
-        +Guid id
-        +Guid userId
-    }
-    class PantryItem {
-        <<Entity>>
-        +Guid id
-        +Guid productId
-        +String privateNote
-        +Boolean isConsumed
-    }
-    class Quantity {
-        <<ValueObject>>
-        +Decimal amount
-        +String unit
-    }
-    class ExpirationDate {
-        <<ValueObject>>
-        +DateTime date
-    }
-
-    class Product {
-        <<AggregateRoot>>
-        +Guid id
-        +String barcode
-        +String name
-        +String brand
-        +String nutriScore
-        +Int novaGroup
-    }
-    class Ingredient {
-        <<ValueObject>>
-        +String name
-    }
-    class Allergen {
-        <<ValueObject>>
-        +String code
-        +String name
+    package "Pantry Aggregate" {
+        class Pantry {
+            <<AggregateRoot>>
+            +Guid id
+            +Guid userId
+        }
+        class PantryItem {
+            <<Entity>>
+            +Guid id
+            +Guid productId
+            +String privateNote
+            +Boolean isConsumed
+        }
+        class Quantity {
+            <<ValueObject>>
+            +Decimal amount
+            +String unit
+        }
+        class ExpirationDate {
+            <<ValueObject>>
+            +DateTime date
+        }
     }
 
-    class UserPreference {
-        <<AggregateRoot>>
-        +Guid id
-        +Guid userId
-        +Int alertThresholdDays
+    package "Product Aggregate" {
+        class Product {
+            <<AggregateRoot>>
+            +Guid id
+            +String barcode
+            +String name
+            +String brand
+            +String nutriScore
+            +Int novaGroup
+        }
+        class Ingredient {
+            <<ValueObject>>
+            +String name
+        }
+        class Allergen {
+            <<ValueObject>>
+            +String code
+            +String name
+        }
     }
-    class WatchedRestriction {
-        <<ValueObject>>
-        +String name
-        +String type
+
+    package "UserProfile Aggregate" {
+        class UserPreference {
+            <<AggregateRoot>>
+            +Guid id
+            +Guid userId
+            +Int alertThresholdDays
+        }
+        class WatchedRestriction {
+            <<ValueObject>>
+            +String name
+            +String type
+        }
     }
 
     Pantry "1" o-- "0..*" PantryItem : contiene
