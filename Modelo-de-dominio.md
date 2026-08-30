@@ -6,9 +6,7 @@ Operaciones principales del sistema:
 - Administrar preferencias alimentarias: Configurar y actualizar la lista de alérgenos o ingredientes que el usuario desea vigilar.
 ```mermaid
 classDiagram
-    %% --------------------------------------------------
-    %% Modelo de dominio y aggregates
-    %% --------------------------------------------------
+    %% Pantry Aggregate
     class Pantry {
         <<AggregateRoot>>
         +Guid id
@@ -31,6 +29,7 @@ classDiagram
         +DateTime date
     }
 
+    %% Product Aggregate
     class Product {
         <<AggregateRoot>>
         +Guid id
@@ -50,6 +49,7 @@ classDiagram
         +String name
     }
 
+    %% UserProfile Aggregate
     class UserPreference {
         <<AggregateRoot>>
         +Guid id
@@ -62,7 +62,7 @@ classDiagram
         +String type
     }
 
-    %% Relaciones dentro de los Aggregates
+    %% Relaciones
     Pantry "1" o-- "0..*" PantryItem : contiene
     PantryItem "1" o-- "1" Quantity : especifica
     PantryItem "1" o-- "0..1" ExpirationDate : posee
@@ -71,10 +71,10 @@ classDiagram
     Product "1" o-- "0..*" Allergen : contiene
 
     UserPreference "1" o-- "0..*" WatchedRestriction : vigila
-
-    %% --------------------------------------------------
-    %% APPLICATION SERVICES y REPOSITORIES
-    %% --------------------------------------------------
+```
+```mermaid
+classDiagram
+    %% Application Services
     class PantryAppService {
         <<ApplicationService>>
     }
@@ -85,6 +85,7 @@ classDiagram
         <<ApplicationService>>
     }
 
+    %% Repositories
     class IPantryRepository {
         <<Repository>>
     }
