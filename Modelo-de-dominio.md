@@ -96,3 +96,11 @@ classDiagram
         <<Repository>>
     }
 ```
+Servicios de Dominio identificados:
+Se incorporó el servicio de dominio DietaryConflictChecker para encapsular la regla de negocio que evalúa y contrasta los ingredientes y alérgenos provistos por una instancia de Product contra el listado de restricciones de UserPreference, generando las advertencias informativas de incompatibilidad sin acoplar directamente ambos agregados entre sí.
+
+Invariantes:
+- La cantidad de producto no puede ser negativa.
+- La fecha de vencimiento al ingresar un producto no puede ser una fecha anterior a la del día actual.
+- Solo el propietario puede modificar las preferencias alimentarias.
+- Un producto marcado como consumido no puede volver a ser marcado como disponible.
