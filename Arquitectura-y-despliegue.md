@@ -46,3 +46,27 @@ graph TD
     EF -->|Implementa repositorios| Domain
     EF -->|Lectura / Escritura SQL| DB
 ```
+### Diagrama UML de Despliegue Conceptual
+```mermaid
+flowchart LR
+    subgraph ClientNode ["«device / node»<br/>Dispositivo del Usuario"]
+        Browser["«execution environment»<br/>Navegador Web<br/>(Angular Client)"]
+    end
+
+    subgraph AppServerNode ["«server / node»<br/>Servidor de Aplicación"]
+        BackendApp["«execution environment»<br/>ASP.NET Core Host<br/>(ABP Backend App)"]
+    end
+
+    subgraph DBServerNode ["«server / node»<br/>Servidor de Base de Datos"]
+        DatabaseEngine[("«database system»<br/>SQL Server")]
+    end
+
+    subgraph ExternalNode ["«external system / cloud»<br/>Open Food Facts"]
+        OFFService["«web service»<br/>API REST v3"]
+    end
+
+    %% Conexiones entre nodos
+    Browser -- "HTTPS" --> BackendApp
+    BackendApp -- "TCP / SQL Connection" --> DatabaseEngine
+    BackendApp -- "HTTPS" --> OFFService
+```
