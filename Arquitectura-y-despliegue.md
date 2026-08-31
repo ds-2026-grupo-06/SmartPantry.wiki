@@ -50,11 +50,11 @@ graph TD
 ```mermaid
 flowchart LR
     subgraph ClientNode ["«device / node»<br/>Dispositivo del Usuario"]
-        Browser["«execution environment»<br/>Navegador Web<br/>(Angular Client)"]
+        Browser["«execution environment»<br/>Navegador Web<br/>"]
     end
 
     subgraph AppServerNode ["«server / node»<br/>Servidor de Aplicación"]
-        BackendApp["«execution environment»<br/>ASP.NET Core Host<br/>(ABP Backend App)"]
+        BackendApp["«execution environment»<br/>ASP.NET Core Host<br/>"]
     end
 
     subgraph DBServerNode ["«server / node»<br/>Servidor de Base de Datos"]
