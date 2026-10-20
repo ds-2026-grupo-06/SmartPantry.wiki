@@ -106,3 +106,57 @@ Se incorporó el servicio de dominio DietaryConflictChecker para encapsular la r
 - La fecha de vencimiento al ingresar un producto no puede ser una fecha anterior a la del día actual.
 - Solo el propietario puede modificar las preferencias alimentarias.
 - Un producto marcado como consumido no puede volver a ser marcado como disponible.
+
+# Documentación de Reglas de Negocio: Umbral de Vencimiento e Idempotencia (RF-15)
+
+Esta página documenta los criterios de diseño, el umbral de aviso y la lógica de procesamiento periódico implementada para el control de vencimientos de la despensa (**TP 08**).
+
+## 1. Definición del Umbral de Aviso
+
+Para determinar qué productos requieren una advertencia de proximidad de vencimiento, el sistema establece un límite configurable:
+
+* **Umbral estándar:** **3 días**.
+* Cualquier producto cuya fecha de caducidad se encuentre dentro de los próximos 3 días respecto a la fecha de ejecución del proceso recibirá una advertencia de tipo `AvisoVencimiento`.
+
+---
+
+## 2. Tratamiento de Casos Borde
+
+El motor de evaluación de vencimientos (`PantryExpirationManager`) procesa de forma estricta los siguientes escenarios:
+
+* **Productos Próximos a Vencer (dentro del umbral):**
+*Condición:* $0 \le (\text{FechaVencimiento} - \text{FechaActual}) \le 3$ días.
+*Resultado:* Se genera o actualiza una advertencia activa indicando los días restantes para que expire el producto.
+
+
+* **Productos Vencidos:**
+*Condición:* $(\text{FechaVencimiento} - \text{FechaActual}) < 0$.
+*Resultado:* Se genera una advertencia crítica informando que el producto se encuentra vencido desde hace $N$ días.
+
+
+* **Ítems sin Fecha de Vencimiento (`null`):**
+*Condición:* `FechaVencimiento` no está definida.
+*Resultado:* No generan ninguna advertencia. Si poseían una advertencia previa activa, esta se **desactiva**.
+
+
+* **Ítems Consumidos o Descartados:**
+*Condición:* `Estado` es diferente de `Disponible` (ej. `Consumido` o `Descartado`).
+*Resultado:* Se desacoplan del proceso de alerta. Si existía una advertencia previa, se **desactiva** automáticamente sin importar la fecha de vencimiento.
+
+
+
+---
+
+## 3. Mecanismo de Idempotencia y Prevención de Duplicados
+
+Para asegurar que las ejecuciones consecutivas del worker en segundo plano (o llamadas múltiples en una misma jornada) no generen registros redundantes, la solución implementa una estrategia de doble capa:
+
+1. **A nivel de Base de Datos (Infraestructura):**
+* Se configuró un **índice único compuesto** en la tabla de advertencias sobre la clave lógica: `(PantryItemId, TipoAviso)`. Esto garantiza a nivel de motor SQL que físicamente no puedan existir dos advertencias activas o del mismo tipo para un mismo ítem.
+
+
+2. **A nivel de Lógica de Dominio:**
+* El servicio verifica la existencia previa de la advertencia antes de insertar.
+* **Si corresponde la advertencia y no existe:** Se inserta un nuevo registro.
+* **Si corresponde y ya existe:** Se actualiza el mensaje y la fecha de generación de la advertencia existente (`UpdateAsync`), evitando duplicaciones.
+* **Si deja de corresponder:** Se invoca el método de negocio `Desactivar()` para cambiar el estado lógico de la advertencia a inactiva (`EstaActivo = false`), manteniendo la trazabilidad histórica sin saturar al usuario con alertas obsoletas.
